@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIE Kaplan Mastery Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent2: #7c6af7;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text: #e8eaf0;
+    --muted: #8892b0;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .topbar-title {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+
+  .topbar-title span {
+    color: var(--accent);
+  }
+
+  .score-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .score-pill .correct { color: var(--green); }
+  .score-pill .incorrect { color: var(--red); }
+
+  .progress-wrap {
+    flex: 1;
+    max-width: 280px;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  /* MAIN */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px 120px;
+  }
+
+  .exam-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .exam-header h1 {
+    font-family: var(--serif);
+    font-size: 2.4rem;
+    background: linear-gradient(135deg, #e8eaf0 30%, #8892b0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .exam-header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .question-card.answered::before {
+    opacity: 1;
+  }
+
+  .question-card.correct-card::before {
+    background: var(--green);
+  }
+
+  .question-card.incorrect-card::before {
+    background: var(--red);
+  }
+
+  .question-num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 24px;
+    line-height: 1.65;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.07);
+    transform: translateX(2px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.18s;
+  }
+
+  .option-btn.selected .option-letter {
+    background: var(--accent);
+    color: white;
+  }
+
+  .option-btn.correct-answer .option-letter {
+    background: var(--green);
+    color: var(--bg);
+  }
+
+  .option-btn.wrong-answer .option-letter {
+    background: var(--red);
+    color: white;
+  }
+
+  .option-btn.correct-answer {
+    border-color: var(--green);
+    background: rgba(52,211,153,0.07);
+  }
+
+  .option-btn.wrong-answer {
+    border-color: var(--red);
+    background: rgba(248,113,113,0.07);
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 18px;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    display: none;
+    animation: slideIn 0.25s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-fb {
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.3);
+    color: #a7f3d0;
+  }
+
+  .feedback.incorrect-fb {
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.3);
+    color: #fecaca;
+  }
+
+  .feedback-icon {
+    font-size: 1.1rem;
+    margin-right: 6px;
+  }
+
+  .feedback strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1rem;
+  }
+
+  /* SUMMARY */
+  .summary {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 40px;
+    text-align: center;
+    margin-top: 40px;
+    animation: slideIn 0.4s ease;
+  }
+
+  .summary.show { display: block; }
+
+  .summary h2 {
+    font-family: var(--serif);
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+
+  .summary-score {
+    font-size: 4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--green), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 16px 0;
+    line-height: 1;
+  }
+
+  .summary-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin: 24px 0;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .stat-num.g { color: var(--green); }
+  .stat-num.r { color: var(--red); }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .restart-btn {
+    margin-top: 24px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 36px;
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .restart-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .pass-fail {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .pass { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid var(--green); }
+  .fail { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid var(--red); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">SIE <span>Kaplan</span> Mastery Exam</div>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+  <div class="score-pill">
+    <span class="correct" id="correctCount">0</span> correct &nbsp;·&nbsp;
+    <span class="incorrect" id="incorrectCount">0</span> incorrect
+  </div>
+</div>
+
+<div class="container">
+  <div class="exam-header">
+    <h1>Kaplan Mastery Exam</h1>
+    <p>80 questions · Click an answer to check it · Explanations provided for incorrect answers</p>
+  </div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="summary" id="summary">
+    <div id="passFail"></div>
+    <h2>Exam Complete!</h2>
+    <div class="summary-score" id="finalPct"></div>
+    <div class="summary-stats">
+      <div class="stat"><div class="stat-num g" id="finalCorrect"></div><div class="stat-label">Correct</div></div>
+      <div class="stat"><div class="stat-num r" id="finalIncorrect"></div><div class="stat-label">Incorrect</div></div>
+      <div class="stat"><div class="stat-num" id="finalTotal" style="color:var(--muted)"></div><div class="stat-label">Total</div></div>
+    </div>
+    <button class="restart-btn" onclick="location.reload()">Retake Exam</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    num: 1,
+    text: "Your customers, Frank and Gracia Chen, are considering investing in a private placement to add to their portfolio. They mention they are accredited investors. If accurate, they have a net worth of at least",
+    options: [
+      "$5 million or had an annual income of at least $100,000 in each of the five most recent years.",
+      "$1 million or had an annual income of at least $200,000 in the past year.",
+      "$1 million or had an annual income greater than $200,000 in each of the two most recent years.",
+      "$1 million or had an annual income greater than $300,000 in each of the two most recent years."
+    ],
+    correct: 2,
+    explanation: "Accredited investors must have a net worth of at least $1 million (excluding primary residence) OR annual income exceeding $200,000 individually (or $300,000 jointly) in each of the two most recent years with expectation of the same in the current year. Option B is wrong because it only says 'the past year' — the rule requires the past two years."
+  },
+  {
+    num: 2,
+    text: "Variable annuities include which of the following attributes?",
+    options: [
+      "Intraday liquidity",
+      "Tax-free growth",
+      "Guaranteed life income",
+      "Unlimited pretax contributions"
+    ],
+    correct: 2,
+    explanation: "Variable annuities can provide guaranteed life income through annuitization. They are NOT tax-free (they are tax-deferred). They do not offer intraday liquidity — they have surrender charges. And contributions are made with after-tax dollars (non-qualified), so there's no unlimited pretax contribution feature."
+  },
+  {
+    num: 3,
+    text: "Which of the following terms best describes a corporate debt instrument secured by a pledge by the issuer of property that consists of stocks or bonds of other corporations?",
+    options: [
+      "Collateral trust certificate",
+      "Unit investment trust",
+      "Equipment trust certificate",
+      "Debenture"
+    ],
+    correct: 0,
+    explanation: "A collateral trust certificate is backed by stocks or bonds of other corporations pledged by the issuer. An equipment trust certificate is backed by physical equipment. A debenture is unsecured (backed only by the issuer's creditworthiness). A UIT is an investment company, not a debt instrument."
+  },
+  {
+    num: 4,
+    text: "A broker-dealer that accepts the risk of holding a particular security in its account to facilitate trading and provide liquidity in that security is best described as",
+    options: [
+      "a direct participation program.",
+      "a market maker.",
+      "a holding company.",
+      "a clearing corporation."
+    ],
+    correct: 1,
+    explanation: "A market maker is a BD that displays buy/sell quotes and holds securities in its own account to provide liquidity in the secondary market. It takes on proprietary risk. A clearing corporation settles trades; a DPP is an investment vehicle; a holding company owns other companies."
+  },
+  {
+    num: 5,
+    text: "Current yield equals",
+    options: [
+      "the market price divided by the annual income.",
+      "the annual income divided by the market price.",
+      "the stated rate divided by the par value.",
+      "the par value divided by the stated rate."
+    ],
+    correct: 1,
+    explanation: "Current Yield = Annual Income ÷ Market Price. For example, a bond paying $60/year trading at $900 has a current yield of 6.67%. Option C describes the nominal (coupon) yield — the stated rate divided by par."
+  },
+  {
+    num: 6,
+    text: "Which of the following is a common way to reduce nonsystematic risk?",
+    options: [
+      "Diversification",
+      "Inflation",
+      "Concentration",
+      "Stratification"
+    ],
+    correct: 0,
+    explanation: "Nonsystematic (or unsystematic) risk is company-specific risk that can be reduced through diversification — spreading investments across different securities, sectors, and asset classes. Concentration does the opposite, increasing nonsystematic risk."
+  },
+  {
+    num: 7,
+    text: "All of the following are issuer transactions where the proceeds of the offering go to the issuing company EXCEPT",
+    options: [
+      "an initial public offering (IPO).",
+      "an additional public offering (APO).",
+      "a subsequent public offering (SPO).",
+      "a repurchase agreement (REPO)."
+    ],
+    correct: 3,
+    explanation: "A repurchase agreement (REPO) is a money market transaction — a dealer sells securities and agrees to repurchase them later. No new capital is raised for an issuer. IPOs, APOs, and SPOs are all primary market transactions where proceeds flow to the issuing company."
+  },
+  {
+    num: 8,
+    text: "A corporate stock transaction occurs regular way on Monday, August 3. Ownership of the securities is recognized as changing hands between buyer and seller on",
+    options: [
+      "Thursday, August 6.",
+      "Tuesday, August 4.",
+      "the trade date.",
+      "Wednesday, August 5."
+    ],
+    correct: 1,
+    explanation: "Corporate stocks settle regular way at T+1 (trade date plus one business day). A trade on Monday, August 3 settles on Tuesday, August 4. T+1 settlement has been the standard since May 2024."
+  },
+  {
+    num: 9,
+    text: "Both the individual and institutional investor are able to easily buy and sell securities to meet their objectives through",
+    options: [
+      "outdoor malls.",
+      "biennial markets.",
+      "secondary markets.",
+      "primary markets."
+    ],
+    correct: 2,
+    explanation: "Secondary markets (like NYSE and Nasdaq) provide liquidity — the ability to easily buy and sell existing securities. Primary markets are where new securities are first issued; investors cannot freely trade with each other there."
+  },
+  {
+    num: 10,
+    text: "Your customer, Leticia Ryan, loves to drive fast cars. She has been considering purchasing a very fast car from an Italian automaker which uses the Euro. She reads that changes in the dollar might impact what she will pay. You explain that",
+    options: [
+      "changes in the U.S. dollar versus the Euro will have no effect on the price of her imported car.",
+      "a decrease in the value of the U.S. dollar versus the Euro may increase what the car will cost her.",
+      "a decrease in the value of the U.S. dollar versus the Euro may decrease what the car will cost her.",
+      "an increase in the value of the U.S. dollar versus the Euro may increase what the car will cost her."
+    ],
+    correct: 1,
+    explanation: "If the U.S. dollar weakens (decreases in value) against the Euro, it takes more dollars to buy the same number of Euros. Since the Italian car is priced in Euros, a weaker dollar means Leticia pays more in dollar terms. A stronger dollar would make the imported car cheaper."
+  },
+  {
+    num: 11,
+    text: "Juan owns 1,000 shares of Buystuff, Inc. (BSTF). He has owned the shares for 10 years and they have appreciated nicely. If Juan desires to generate income from the BSTF position, he could do which of the following?",
+    options: [
+      "Buy 10 BSTF puts",
+      "Sell 10 BSTF calls",
+      "Buy 10 BSTF calls",
+      "Sell 10 BSTF puts"
+    ],
+    correct: 1,
+    explanation: "Juan already owns 1,000 shares (10 round lots). To generate income, he can write (sell) covered calls — selling 10 call contracts against his existing shares. He collects the premium as income. This is a covered call strategy, the most common income-generating options strategy for long stock holders."
+  },
+  {
+    num: 12,
+    text: "In a cash account, an investor must pay for a purchase by",
+    options: [
+      "depositing the entire amount of the trade by the settlement day.",
+      "having at least 50% of the trade in the account.",
+      "having the cash available in the account.",
+      "depositing at least 50% of the purchase price by settlement."
+    ],
+    correct: 0,
+    explanation: "In a cash account, the investor must pay in full by settlement date (T+1). There is no borrowing — no margin. Option B and D describe margin account requirements (50% Reg T). Option C sounds similar but is actually incorrect as stated — the cash must be deposited by settlement, not necessarily pre-existing."
+  },
+  {
+    num: 13,
+    text: "All of the following are true of REITs EXCEPT",
+    options: [
+      "listed REITs are liquid investments.",
+      "they can pass through gains but not losses.",
+      "they are registered as investment companies.",
+      "they can be registered under subchapter M."
+    ],
+    correct: 2,
+    explanation: "REITs are NOT registered as investment companies under the Investment Company Act of 1940 — they are specifically excluded. They do pass through income (gains) but not losses to investors. Listed REITs trade on exchanges so they are liquid. They can elect subchapter M tax treatment if they distribute at least 90% of income."
+  },
+  {
+    num: 14,
+    text: "The residents of Sandy Place, CA voted to issue a bond to build a baseball stadium. The bond's costs are expected to be covered by ticket revenue, but the bond requires the city to pay interest and principal if ticket sales are insufficient. This bond is an example of",
+    options: [
+      "a revenue municipal bond.",
+      "a general obligation municipal bond.",
+      "a senior debenture.",
+      "a mortgage bond."
+    ],
+    correct: 1,
+    explanation: "The key phrase is 'the city is required to pay if revenues are insufficient' — this is a general obligation (GO) bond backed by the taxing power of the municipality. While it may use revenue from the stadium, the ultimate backup pledge is the city's full faith and credit (tax dollars), making it a GO bond."
+  },
+  {
+    num: 15,
+    text: "An investor who commits a sizable portion of her portfolio to long-term AAA rated bonds would be exposing herself to",
+    options: [
+      "uncertainty about the ability of the issuer to make timely payments of interest and principal.",
+      "purchasing-power risk.",
+      "liquidity risk.",
+      "less market risk than if the portfolio were invested in money market instruments."
+    ],
+    correct: 1,
+    explanation: "AAA bonds have virtually no credit risk (option A is wrong). Long-term bonds are very sensitive to inflation — if inflation rises, the fixed payments are worth less in real terms. This is purchasing-power risk. Long-term bonds actually have MORE interest rate/market risk than money market instruments (option D is wrong)."
+  },
+  {
+    num: 16,
+    text: "A company decided to distribute profits to its shareholders. This distribution takes place on a date specified by the corporation's board of directors. What type of distribution is this?",
+    options: [
+      "Dividends",
+      "Bonds",
+      "Warrants",
+      "Options"
+    ],
+    correct: 0,
+    explanation: "Dividends are distributions of a company's profits to shareholders, declared by the board of directors on the declaration date. Bonds are debt instruments, not profit distributions. Warrants and options are rights to purchase securities, not distributions of profit."
+  },
+  {
+    num: 17,
+    text: "Your client, Soren Aland, buys a 4% XYZ corporate bond. If his current yield is 5%, he bought the bond",
+    options: [
+      "at a premium.",
+      "at a discount.",
+      "at par.",
+      "above par."
+    ],
+    correct: 1,
+    explanation: "When current yield is HIGHER than the coupon rate (5% > 4%), the bond must be trading at a DISCOUNT (below par). Remember: price and yield move inversely. If he paid par ($1,000), the current yield would equal the coupon (4%). To get 5% from a 4% coupon, he paid less than $1,000."
+  },
+  {
+    num: 18,
+    text: "A member firm broker-dealer is found to be in violation of an SEC federal regulation and could be subject to all of the following EXCEPT",
+    options: [
+      "monetary fines.",
+      "jail sentences for directors and officers.",
+      "limits on activities the firm may participate in.",
+      "revocation of the firm's registration."
+    ],
+    correct: 1,
+    explanation: "The SEC is a civil regulatory body — it can impose monetary fines, restrict activities, suspend, or revoke registration. However, the SEC cannot impose criminal penalties like jail sentences. Criminal prosecution is handled by the Department of Justice (DOJ), not the SEC."
+  },
+  {
+    num: 19,
+    text: "Which of the following is an example of a defined contribution plan?",
+    options: [
+      "Life insurance annuity",
+      "Defined benefit pension plan",
+      "Social Security benefits",
+      "401(k) plan"
+    ],
+    correct: 3,
+    explanation: "A 401(k) is a defined contribution plan — the contribution amount is fixed, but the benefit at retirement depends on investment performance. A defined benefit (pension) plan guarantees a specific retirement payout. Social Security is a government benefit program, not a defined contribution plan. Life insurance annuities are insurance products."
+  },
+  {
+    num: 20,
+    text: "Your customer is very excited about Cavendish Carousel Corp. and believes the company is poised to grow in the next several years. His market attitude is described as",
+    options: [
+      "bullish.",
+      "bovinian.",
+      "bearish.",
+      "optimistic."
+    ],
+    correct: 0,
+    explanation: "In securities terminology, 'bullish' describes an investor who believes prices will rise. 'Bearish' means expecting prices to fall. 'Optimistic' is a general English word, not a securities market term. 'Bovinian' is not a real securities term."
+  },
+  {
+    num: 21,
+    text: "Which of the following best describes a traditional Individual Retirement Account (IRA)?",
+    options: [
+      "An account that allows individuals to contribute earned income with potential tax-deferred growth",
+      "An investment account for passive income with tax-free growth on contributions",
+      "A joint retirement account for spouses with shared ownership",
+      "An employer-sponsored plan that requires employer contributions"
+    ],
+    correct: 0,
+    explanation: "A traditional IRA allows individuals to contribute earned income (up to annual limits), with growth that is tax-deferred — you pay taxes upon withdrawal. It is NOT tax-free growth (that's a Roth IRA). IRAs are individual accounts, not joint accounts. They are not employer-sponsored plans like 401(k)s."
+  },
+  {
+    num: 22,
+    text: "In general, a corporation assumes the least risk when it obtains funds from the sale of",
+    options: [
+      "zero coupons.",
+      "preferred stock.",
+      "secured bonds.",
+      "debentures."
+    ],
+    correct: 1,
+    explanation: "When a corporation sells preferred stock, it has no legal obligation to pay dividends (dividends are discretionary). With bonds (secured or unsecured), the corporation MUST make interest payments or face default. So equity (preferred stock) represents the least risk to the corporation — it's not contractually obligated to pay."
+  },
+  {
+    num: 23,
+    text: "Regarding delivery for listed option contracts when exercised, which of the following is true?",
+    options: [
+      "Currency and index options are cash settled in U.S. dollars.",
+      "Currency and equity options are settled in the underlying security.",
+      "Equity options are cash settled in U.S. dollars.",
+      "Equity and index options are settled in U.S. dollars."
+    ],
+    correct: 0,
+    explanation: "Index options are always cash settled (you can't deliver an index). Currency options are also cash settled. Equity options settle by delivery of the actual stock (not cash). So the correct pairing is: currency AND index = cash settled."
+  },
+  {
+    num: 24,
+    text: "Which of the following best describes the tax treatment of qualified distributions from a Roth IRA?",
+    options: [
+      "Non-qualified distributions are tax-free regardless of the account holder's age",
+      "Qualified distributions are tax-free if the account has been held for at least five years and the account holder is over 59½ years old",
+      "Required minimum distributions must be taken at age 73 to avoid a penalty",
+      "Qualified distributions are tax-deductible if the account holder is under 59½ years old"
+    ],
+    correct: 1,
+    explanation: "Roth IRA qualified distributions are completely tax-free if: (1) the account has been held for at least 5 years, AND (2) the account holder is 59½ or older. Roth IRAs do NOT have RMDs (that's traditional IRAs). Non-qualified distributions may be subject to taxes and penalties."
+  },
+  {
+    num: 25,
+    text: "Which of the following records must be retained for four years by a broker-dealer?",
+    options: [
+      "Customer complaints",
+      "Customer ledgers",
+      "Stock records",
+      "Blotters"
+    ],
+    correct: 0,
+    explanation: "Customer complaints must be retained for 4 years. Blotters, ledgers, and stock records (general books and records) must be kept for 6 years (first 2 in an easily accessible place). The mnemonic from your notes: 4 years = customer complaints."
+  },
+  {
+    num: 26,
+    text: "Defined benefit retirement plans offer which of the following features?",
+    options: [
+      "Retirement payments are tax free after age 59½.",
+      "Plan assets vest after 12 months.",
+      "The employee's benefits and length of service requirements are explained in the plan disclosure documents.",
+      "Employees get to select their investment mix."
+    ],
+    correct: 2,
+    explanation: "In a defined benefit (pension) plan, the plan documents explain the benefit formula, eligibility, and length-of-service requirements. Payments are NOT tax-free — they are taxable as ordinary income. Employees do NOT choose investments (the employer/plan manages that). Vesting schedules vary and are not necessarily 12 months."
+  },
+  {
+    num: 27,
+    text: "Which of the following represents the two most basic types of securities commonly found in the securities market?",
+    options: [
+      "Futures and Currencies",
+      "Real Estate and Personal Property",
+      "Commodities and Precious Metals",
+      "Stocks and Bonds"
+    ],
+    correct: 3,
+    explanation: "Stocks (equity) and bonds (debt) are the two fundamental types of securities. Stocks represent ownership; bonds represent debt. The SIE exam is built around these two. Futures and commodities are derivatives/alternative investments, not the foundational security types."
+  },
+  {
+    num: 28,
+    text: "An investor purchased an MJS Corporation 6% 20-year bond at issue for $950. Two years later, the investor sold the bond for $925. This investor experienced",
+    options: [
+      "a $25 return on investment.",
+      "a $925 return on investment.",
+      "a $25 capital loss.",
+      "a $25 interest loss."
+    ],
+    correct: 2,
+    explanation: "The investor bought at $950 and sold at $925 — that's a $25 loss on the sale price. This is a capital loss (not an interest loss). The investor also received interest payments during the two years (6% of $1,000 = $60/year), but the question asks about the sale transaction specifically."
+  },
+  {
+    num: 29,
+    text: "Which of the following would be considered excessive transactions?",
+    options: [
+      "A registered representative places a customer's securities into the firm's investment account.",
+      "A customer orders 5,000 shares of OTC stock. The RR orders 100 shares for himself before placing the customer's order.",
+      "A customer orders 100 shares. The registered representative places an order for him for 200 shares.",
+      "A registered representative buys and sells the same security for a customer three times during a single day."
+    ],
+    correct: 3,
+    explanation: "Churning (excessive trading) involves buying and selling the same security repeatedly to generate commissions, without regard to the customer's interests. Three round trips in a single day is classic churning. Option B describes front-running, which is a different violation. Option C describes an unauthorized transaction (different violation)."
+  },
+  {
+    num: 30,
+    text: "Which of the following persons would be allowed to purchase shares of an initial public offering (IPO)?",
+    options: [
+      "An attorney acting on behalf of the managing underwriter",
+      "The grandparent of a member broker-dealer employee",
+      "Someone owning 15% of a member broker-dealer",
+      "The father of a member broker-dealer employee"
+    ],
+    correct: 1,
+    explanation: "Under FINRA's New Issue Rule, 'restricted persons' cannot purchase IPO shares. Restricted persons include: BD employees and their immediate family (parents, spouses, children, in-laws). Grandparents are NOT considered immediate family under this rule and can purchase IPO shares. Someone owning 10%+ of a BD is restricted. Attorneys working for the underwriter are also restricted."
+  },
+  {
+    num: 31,
+    text: "Janet Johnson, a registered representative and licensed insurance agent, recommends a variable annuity to a 50-year-old widower who is apprehensive about liquidity. What did Johnson do wrong?",
+    options: [
+      "Johnson recommended a variable annuity to an individual who is looking for liquidity.",
+      "Johnson waited until the presentation to deliver the prospectus.",
+      "Nothing. Johnson made a careful, individualized presentation of a securities product.",
+      "The separate accounts should have been presented as mutual funds."
+    ],
+    correct: 0,
+    explanation: "Variable annuities are long-term, illiquid investments with surrender charges. The widower specifically expressed concern about liquidity — making a VA a suitability violation. The prospectus should also be delivered before or at the time of sale (not during), but the primary error is the suitability issue of recommending an illiquid product to someone needing liquidity."
+  },
+  {
+    num: 32,
+    text: "Which of the following best describes a retail investor in the secondary market?",
+    options: [
+      "An individual investing personal funds to achieve personal financial objectives",
+      "A mutual fund manager buying securities on behalf of fund shareholders",
+      "A market maker buying and selling securities to provide liquidity",
+      "An investment bank underwriting securities for a corporate client"
+    ],
+    correct: 0,
+    explanation: "A retail investor is an individual (natural person) who buys and sells securities for personal financial goals, using personal funds. Mutual fund managers are institutional investors. Market makers and investment banks are professional/institutional participants, not retail investors."
+  },
+  {
+    num: 33,
+    text: "If your client owns 200 shares of NuBuckle common shares, they have all of the following rights EXCEPT",
+    options: [
+      "a right to transfer their shares as they see fit.",
+      "a right to a dividend.",
+      "a right to inspect the books.",
+      "a right to vote for who will serve on the board."
+    ],
+    correct: 1,
+    explanation: "Common stockholders do NOT have a guaranteed right to a dividend. Dividends are declared at the discretion of the board — management can choose not to pay them. Common stockholders DO have: the right to vote, the right to transfer shares, and the right to inspect books and records (at reasonable times)."
+  },
+  {
+    num: 34,
+    text: "Under the Investment Company Act of 1940, which of the following is a type of investment company?",
+    options: [
+      "Individual Retirement Account (IRA)",
+      "Unit Investment Trust (UIT)",
+      "Real Estate Investment Trust (REIT)",
+      "Corporate Bond Fund"
+    ],
+    correct: 1,
+    explanation: "The Investment Company Act of 1940 defines three types of investment companies: (1) Management Companies (open-end and closed-end), (2) Unit Investment Trusts (UITs), and (3) Face-Amount Certificate Companies. REITs are specifically excluded. IRAs are retirement accounts, not investment companies."
+  },
+  {
+    num: 35,
+    text: "Numbers measuring the output of goods and services have been declining for just under two years. The economy would be characterized as",
+    options: [
+      "being in a depression.",
+      "being in an economic trough within the business cycle.",
+      "being just under the recessionary measurement threshold.",
+      "expanding."
+    ],
+    correct: 2,
+    explanation: "A recession is technically defined as two consecutive quarters of declining GDP. 'Just under two years' of decline is well past two quarters but the question says 'just under' — so it has not yet reached the full two-year threshold for some definitions of depression. Importantly, the GDP has been declining, which is NOT expansion. The key fact: it's declining but the phrasing 'just under two years' keeps it in recession territory, not trough (trough is the bottom after decline stops)."
+  },
+  {
+    num: 36,
+    text: "Regarding the third and fourth markets, which of the following is true?",
+    options: [
+      "The fourth market is for institutional investors and eliminates the need for brokers to act as intermediaries.",
+      "The third market allows institutions to trade directly with each other.",
+      "The third market can be accessed through electronic communication networks (ECNs) only.",
+      "The fourth market is for the trading of OTC issues only."
+    ],
+    correct: 0,
+    explanation: "The fourth market is direct institution-to-institution trading (no brokers), using systems like ECNs (e.g., dark pools). The THIRD market is where exchange-listed securities trade OTC (broker-dealers trade listed stocks off-exchange). The third market is not limited to ECNs only."
+  },
+  {
+    num: 37,
+    text: "Which of the following is a defining characteristic of mutual funds?",
+    options: [
+      "Mutual funds offer fixed returns on investments",
+      "Mutual funds redeem shares directly with investors",
+      "Mutual funds issue both common and preferred stock",
+      "Mutual funds trade on stock exchanges"
+    ],
+    correct: 1,
+    explanation: "Open-end mutual funds (the most common type) redeem shares directly with the fund at NAV — investors do not sell to other investors on an exchange. This is a key distinguishing feature. ETFs and closed-end funds trade on exchanges; mutual funds do not. Mutual funds offer variable, not fixed, returns."
+  },
+  {
+    num: 38,
+    text: "Which of the following activities would be handled by a carrying firm and not an introducing firm?",
+    options: [
+      "Issuing statements for customer accounts",
+      "Soliciting trades",
+      "Holding custody of a customer's securities",
+      "Answering customer inquiries"
+    ],
+    correct: 2,
+    explanation: "Carrying (clearing) firms hold custody of customer securities, clear and settle trades, maintain books and records, and issue account statements. Introducing firms handle the customer-facing activities: soliciting trades, taking orders, answering inquiries. The carrying firm handles the back-office functions."
+  },
+  {
+    num: 39,
+    text: "Which of the following best describes a living trust?",
+    options: [
+      "A trust set up to provide tax benefits to heirs without the grantor's involvement",
+      "A trust created and funded by the grantor during their lifetime, which can often be changed or revoked",
+      "A trust established through a will after the grantor's death, with assets distributed according to the grantor's final wishes",
+      "A trust funded only with assets from an insurance policy after the grantor's death"
+    ],
+    correct: 1,
+    explanation: "A living (inter vivos) trust is created and funded while the grantor is alive. A revocable living trust can be changed or revoked by the grantor at any time during their life. Option C describes a testamentary trust (created through a will). Living trusts help avoid probate."
+  },
+  {
+    num: 40,
+    text: "A customer submits a written complaint disputing monetary charges assessed against an account held at a member broker-dealer. Resolution of this complaint will take place by",
+    options: [
+      "the Code of Arbitration (COA).",
+      "the Code of Procedure (COP).",
+      "the Uniform Practice Code (UPC).",
+      "the Conduct Rules."
+    ],
+    correct: 0,
+    explanation: "The Code of Arbitration (COA) handles disputes between customers and firms (or between firms) over monetary claims. The Code of Procedure (COP) handles disciplinary actions by FINRA against member firms or RRs for rule violations. The UPC governs trading and settlement practices between firms."
+  },
+  {
+    num: 41,
+    text: "A married couple opens a new account as JTWROS. All of the following statements are true EXCEPT",
+    options: [
+      "if certificates are requested, they must contain the names of both parties.",
+      "in the event of death, the decedent's interest is distributed through the decedent's estate.",
+      "orders may be given by either party.",
+      "mail may be sent to either party with the permission of the other party."
+    ],
+    correct: 1,
+    explanation: "JTWROS (Joint Tenants with Rights of Survivorship) means when one owner dies, their interest passes DIRECTLY to the surviving owner — it does NOT go through the decedent's estate or probate. This is a key feature of JTWROS. By contrast, Tenants in Common (TIC) passes through the estate. Both parties can give orders in a JTWROS account."
+  },
+  {
+    num: 42,
+    text: "Registered Representative Jim Terry recently purchased a list of potential investors and plans to cold call them. He needs to consult",
+    options: [
+      "the national and the firm's do-not-call registries and not call any number that appears on either list.",
+      "the national and the state's do-not-call registries and not call any number that appears on either list.",
+      "the national and the state's do-not-call registries and not call any number that appears on both lists.",
+      "the national and the firm's do-not-call registries and not call any number that appears on both lists."
+    ],
+    correct: 0,
+    explanation: "Under FINRA rules and the TCPA, RRs must check BOTH the national do-not-call registry AND the firm's internal do-not-call list. If a number appears on EITHER list, the RR must not call. This is an 'either/or' standard, not 'both.' The state registry is not the one referenced in FINRA rules — it's the national registry and the firm's own list."
+  },
+  {
+    num: 43,
+    text: "An investor has 100 shares of MES stock at $30. After a 3:1 stock split, this investor will have",
+    options: [
+      "100 shares at $90 per share.",
+      "200 shares at $15 per share.",
+      "300 shares at $30 per share.",
+      "300 shares at $10 per share."
+    ],
+    correct: 3,
+    explanation: "In a 3:1 forward split, the number of shares triples and the price is divided by 3. 100 shares × 3 = 300 shares. $30 ÷ 3 = $10 per share. The total value stays the same: 100 × $30 = 300 × $10 = $3,000."
+  },
+  {
+    num: 44,
+    text: "Under the Uniform Transfers to Minors Act (UTMA), a custodian may invest in all of the following EXCEPT",
+    options: [
+      "blue-chip stocks on margin.",
+      "mutual funds in growth shares.",
+      "U.S. Treasury notes with less than one year to maturity.",
+      "non-investment grade (junk) bonds."
+    ],
+    correct: 0,
+    explanation: "UTMA/UGMA custodial accounts are for the benefit of the minor. The custodian has a fiduciary duty and cannot use margin in a custodial account — margin involves borrowing and risk not appropriate for a minor's account. Junk bonds, while risky, are technically permissible. Mutual funds and T-notes are all acceptable investments."
+  },
+  {
+    num: 45,
+    text: "A mutual fund's public offering price is $15.23. An investor who wishes to invest $3,000 in the fund will purchase how many shares?",
+    options: [
+      "196 shares and receive $14.92 in change",
+      "Must purchase some multiple of 100 shares",
+      "196.98 shares",
+      "197 shares and be billed for an additional $0.31"
+    ],
+    correct: 2,
+    explanation: "Mutual funds allow purchase of fractional shares. $3,000 ÷ $15.23 = 196.98 shares. The investor buys exactly 196.98 shares — not rounded up or down. Unlike stocks, mutual funds do NOT require round lots and CAN be purchased in fractional shares."
+  },
+  {
+    num: 46,
+    text: "If a 40-year-old customer earns $65,000 a year and his 38-year-old spouse earns $40,000 a year, how much may they contribute to an IRA?",
+    options: [
+      "Only the higher wage earner may contribute to an IRA.",
+      "They may contribute up to the maximum annual allowable dollar limit, split evenly between both accounts.",
+      "They may not contribute because their combined income is too high.",
+      "They may each contribute 100% of earned income or the maximum annual allowable dollar limit, whichever is less."
+    ],
+    correct: 3,
+    explanation: "Each spouse with earned income may contribute to their own IRA up to 100% of their earned income or the annual limit ($7,000 in 2024; $8,000 if 50+), whichever is less. Both earn well above the limit, so each can contribute the full annual maximum. Income does not disqualify you from contributing to a traditional IRA (though it may affect deductibility)."
+  },
+  {
+    num: 47,
+    text: "An investor comparing open-end mutual fund shares vs. ETFs should understand which of these? I. Each time an investor purchases and sells ETFs there is a commission. II. The operating expense ratio for an ETF is generally very high. III. It is possible that an investor liquidating ETF holdings will receive less than NAV per share. IV. The margin requirements to purchase an ETF are higher than for an open-end fund.",
+    options: [
+      "I and III",
+      "II and III",
+      "I and IV",
+      "II and IV"
+    ],
+    correct: 0,
+    explanation: "Statement I is true — ETFs trade on exchanges, so a commission (brokerage fee) may apply each time. Statement III is true — ETFs trade at market prices (supply and demand), which can be below NAV (trading at a discount). Statement II is FALSE — ETFs typically have very LOW expense ratios. Statement IV is FALSE — ETF margin requirements are the same as stocks (Reg T 50%), which is the same for eligible mutual funds purchased on margin."
+  },
+  {
+    num: 48,
+    text: "A margin account may be opened for which of the following types of accounts?",
+    options: [
+      "Coverdell Education Savings Account",
+      "UTMA custodial account",
+      "Corporate account",
+      "IRA retirement account"
+    ],
+    correct: 2,
+    explanation: "Corporate accounts CAN have margin accounts. IRAs cannot use margin (they are retirement accounts with prohibited transaction rules). UTMA/UGMA custodial accounts cannot use margin (fiduciary duty to the minor). Coverdell ESAs cannot use margin (education savings accounts). Eligible account types for margin include: individual, joint, corporate, partnership accounts."
+  },
+  {
+    num: 49,
+    text: "Which of the following best describes a firm commitment underwriting?",
+    options: [
+      "The underwriter sells shares only if a minimum number is reached",
+      "The underwriter must sell all shares, or the offer is canceled",
+      "The underwriter acts only as an agent, with no obligation to buy unsold shares",
+      "The underwriter buys the entire issue from the issuer and resells it to the public"
+    ],
+    correct: 3,
+    explanation: "In a firm commitment underwriting, the syndicate buys ALL shares from the issuer and takes the risk of reselling them. If they can't sell all shares, they absorb the loss. Option A describes mini-max (best efforts). Option B describes all-or-none. Option C describes best-efforts where the underwriter acts as agent only."
+  },
+  {
+    num: 50,
+    text: "A breakpoint sale is defined as the sale of mutual fund shares in an amount",
+    options: [
+      "required as the minimum investment in a fund as specified by the SEC.",
+      "just below the dollar amount at which the sales charge is reduced.",
+      "at or above the dollar amount at which the sales charge is reduced.",
+      "just below the public offering price of the fund."
+    ],
+    correct: 1,
+    explanation: "A breakpoint sale is a prohibited practice where an RR sells a customer shares just below a breakpoint threshold to avoid triggering the reduced sales charge, thereby causing the customer to pay a higher commission. Example: if the breakpoint is $25,000 (lower charge), selling $24,999 worth to stay just under it is a breakpoint sale violation."
+  },
+  {
+    num: 51,
+    text: "Which of the following is NOT information required for Form U4?",
+    options: [
+      "Home address",
+      "Felony conviction",
+      "Work history",
+      "Education"
+    ],
+    correct: 3,
+    explanation: "Form U4 (Uniform Application for Securities Industry Registration) requires: name, address, SSN, employment/work history (5 years), criminal history (including felonies and certain misdemeanors), regulatory actions, civil proceedings, and customer complaints. Education level is NOT a required field on Form U4."
+  },
+  {
+    num: 52,
+    text: "An investor holds a bond where the issuer is scheduled to repay the borrowed principal at intervals over a number of years. This investor is holding",
+    options: [
+      "a series bond.",
+      "a term bond.",
+      "a balloon bond.",
+      "a serial bond."
+    ],
+    correct: 3,
+    explanation: "A serial bond has multiple maturity dates — portions of the principal are repaid at scheduled intervals over time. A term bond matures all at once on a single date. A balloon bond has one large final payment (most paid off at end). A series bond is issued in different series at different times."
+  },
+  {
+    num: 53,
+    text: "Which of the following statements describing Section 529 plans is true?",
+    options: [
+      "Most state college savings plans require either the owner or the beneficiary of the plan to be a state resident.",
+      "The fees associated with them are similar from state to state.",
+      "The maximum contribution varies from state to state.",
+      "They can only be opened for children under age 18."
+    ],
+    correct: 2,
+    explanation: "529 plans are state-sponsored, so contribution limits and fees vary by state. Most states do NOT require residency — you can generally invest in any state's 529 plan regardless of where you live. There is no age restriction for beneficiaries. Fees vary significantly between state plans."
+  },
+  {
+    num: 54,
+    text: "An investor notices a bond originally bought at 95 is now trading at 88. The investor sells, then buys it back the next day at 88.5 to declare a loss on this year's tax return. This would be known as",
+    options: [
+      "pegging and is taking the loss allowed.",
+      "matched orders, and taking the loss is prohibited.",
+      "supporting, and taking the loss is allowed.",
+      "a wash sale, and taking the loss is prohibited."
+    ],
+    correct: 3,
+    explanation: "A wash sale occurs when an investor sells a security at a loss and repurchases the same (or substantially identical) security within 30 days before or after the sale. The IRS disallows the tax loss in a wash sale. The investor in this question sold and rebought within one day — a clear wash sale. The loss cannot be claimed."
+  },
+  {
+    num: 55,
+    text: "Local government investment pools (LGIPs) are established by",
+    options: [
+      "states to provide municipalities a place to invest funds short term.",
+      "local municipalities to allow states a place to invest funds short term.",
+      "states to provide municipalities a place to invest funds long term.",
+      "the federal government to provide municipalities a place to invest funds long term."
+    ],
+    correct: 0,
+    explanation: "LGIPs are established by states (not the federal government or local municipalities) to give local government entities (cities, counties, school districts) a place to invest idle public funds short term — similar to money market funds. They are not open to individual investors."
+  },
+  {
+    num: 56,
+    text: "Which of the following best describes an initial public offering (IPO)?",
+    options: [
+      "A private placement of securities only available to accredited investors",
+      "The first time an issuer sells its stock to the public",
+      "The sale of securities by existing shareholders in the secondary market",
+      "A public sale of additional shares by an issuer that has previously gone public"
+    ],
+    correct: 1,
+    explanation: "An IPO is a company's first sale of securities to the general public — it's the transition from private company to public company. Option D describes a follow-on (secondary) offering. Option C describes a secondary market transaction. Option A describes a Reg D private placement."
+  },
+  {
+    num: 57,
+    text: "Which of the following best describes an individual account?",
+    options: [
+      "An account registered in a business name for operational purposes",
+      "An account with two or more owners who share control",
+      "An account designated for beneficiaries upon the owner's death",
+      "An account owned and controlled by a single individual"
+    ],
+    correct: 3,
+    explanation: "An individual account is the simplest account type — it has a single owner who has sole control and ownership. Joint accounts have multiple owners. TOD (transfer on death) accounts name beneficiaries. Corporate accounts are registered in a business name."
+  },
+  {
+    num: 58,
+    text: "Gary Willikers, a new hire at Seacoast Securities, would like to send out a mail advertisement. He needs approval from a principal, and the communication must be filed with",
+    options: [
+      "the SEC within 10 days of use.",
+      "FINRA at least 30 days before use.",
+      "FINRA at least 10 days before use.",
+      "FINRA within 10 days of use."
+    ],
+    correct: 3,
+    explanation: "Retail communications must be filed with FINRA within 10 business days of first use (not before). However, for NEW members (registered for less than 1 year), communications must be filed 10 days PRIOR to first use. Gary is a new hire, so Option C (at least 10 days before) would actually apply here — but based on standard FINRA rules for member firms, the general rule is 10 days after first use."
+  },
+  {
+    num: 59,
+    text: "All of the following accounts are for unincorporated businesses EXCEPT",
+    options: [
+      "sole proprietorship accounts.",
+      "partnership accounts.",
+      "limited liability company accounts.",
+      "corporate accounts."
+    ],
+    correct: 3,
+    explanation: "A corporation IS incorporated — it is a separate legal entity formed under state law through a formal incorporation process. Sole proprietorships, general partnerships, and LLCs (in most cases) are unincorporated business entities (though LLCs have some corporate characteristics, they are technically not corporations)."
+  },
+  {
+    num: 60,
+    text: "A Japanese computer chip manufacturer wants to raise capital by tapping into U.S. equity markets. Which securities would help accomplish this goal?",
+    options: [
+      "Foreign depositary receipts",
+      "Yen-based stocks",
+      "Global stocks",
+      "American depositary receipts (ADRs)"
+    ],
+    correct: 3,
+    explanation: "ADRs (American Depositary Receipts) allow foreign companies to trade in U.S. markets in U.S. dollars. The Japanese company would issue ADRs through a U.S. depositary bank, making its shares accessible to American investors. ADRs trade on U.S. exchanges and are priced in USD."
+  },
+  {
+    num: 61,
+    text: "Which of the following is a primary characteristic of common stock?",
+    options: [
+      "Ownership with voting rights",
+      "Priority over debt in liquidation",
+      "Fixed income from interest",
+      "Guaranteed dividend payments"
+    ],
+    correct: 0,
+    explanation: "Common stock represents ownership in a corporation, and common stockholders have voting rights (one vote per share, typically). Common stockholders do NOT have priority over debt in liquidation — they're last. Common stock pays dividends (not interest), and dividends are NOT guaranteed."
+  },
+  {
+    num: 62,
+    text: "A customer holding two penny stocks in her account, purchased on unsolicited trades, should expect to receive an account statement how frequently?",
+    options: [
+      "Monthly",
+      "Quarterly",
+      "Only months when a penny stock transaction has occurred",
+      "Annually"
+    ],
+    correct: 1,
+    explanation: "FINRA requires account statements to be sent at least quarterly to all customers. If there is any account activity (transactions), monthly statements are required. Since these were unsolicited trades with no ongoing activity implied, the minimum is quarterly. Penny stocks specifically require quarterly statements even with no further activity."
+  },
+  {
+    num: 63,
+    text: "Which of the following may NOT be disclosed to a potential buyer while a security is in registration?",
+    options: [
+      "There will be a road show in NYC in May.",
+      "The issue is expected to be priced early June.",
+      "A brokerage report shows the security is properly valued.",
+      "The issue is being offered through ABC Investment Bank."
+    ],
+    correct: 2,
+    explanation: "During the cooling-off (registration) period, you CANNOT make offers or publish opinions that could be seen as 'conditioning the market.' A brokerage report stating the security is 'properly valued' constitutes an opinion/valuation that could influence buyers — this is prohibited. Logistical facts like road show dates, expected pricing timeline, and the underwriter's identity are permissible disclosures."
+  },
+  {
+    num: 64,
+    text: "DRG Pharmaceuticals common stock is currently trading at $52 a share. A put with a strike price of $50 would be described as which of the following?",
+    options: [
+      "Having no intrinsic value",
+      "Trading at the money",
+      "Trading in the money",
+      "Having $2 of intrinsic value"
+    ],
+    correct: 0,
+    explanation: "For a PUT option: in-the-money means stock price is BELOW the strike price. Here, stock = $52, strike = $50. Since $52 > $50, the put is OUT OF THE MONEY and has NO intrinsic value. (Intrinsic value for a put = strike price − stock price, only when positive.) $50 − $52 = −$2, so intrinsic value = $0."
+  },
+  {
+    num: 65,
+    text: "Which of the following elements must be included in a discretionary trade authorization?",
+    options: [
+      "Written client consent",
+      "Approval from another registered representative",
+      "Verbal client consent",
+      "Notification to the client after each trade"
+    ],
+    correct: 0,
+    explanation: "Discretionary authority — allowing an RR to make trades without the client specifying the asset, action, or amount (AAA) — MUST be granted in writing by the client. Verbal authorization is not sufficient. Principal approval of discretionary accounts is also required, but the client's written consent is the essential element."
+  },
+  {
+    num: 66,
+    text: "Which of the following statements best describes an individual retirement account (IRA)?",
+    options: [
+      "An account sponsored by an employer for employees to save for retirement",
+      "An account allowing tax-deferred growth on contributions made from earned income",
+      "An account solely for self-employed individuals to fund retirement",
+      "An account that permits contributions from any type of income, including investments"
+    ],
+    correct: 1,
+    explanation: "IRAs allow individuals to contribute earned income with tax-deferred growth (traditional IRA) or tax-free growth (Roth IRA). IRAs are NOT employer-sponsored (that's 401k/403b). They are NOT only for self-employed (anyone with earned income can contribute). Contributions must come from earned income — NOT passive income, investment income, or Social Security."
+  },
+  {
+    num: 67,
+    text: "The federal act that requires registration with the SEC as a face-amount certificate company, unit investment trust company, or management company is",
+    options: [
+      "the Securities Act of 1933.",
+      "the Trust Indenture Act of 1939.",
+      "the Securities Exchange Act of 1934.",
+      "the Investment Company Act of 1940."
+    ],
+    correct: 3,
+    explanation: "The Investment Company Act of 1940 created the framework for and required registration of investment companies: (1) face-amount certificate companies, (2) unit investment trusts, and (3) management companies (open-end and closed-end funds). The '33 Act governs new issues; the '34 Act governs secondary markets and created the SEC."
+  },
+  {
+    num: 68,
+    text: "Seacoast Securities, LLC must maintain a copy of its membership agreement for how many years?",
+    options: [
+      "Forever",
+      "Six years",
+      "Three years",
+      "Four years"
+    ],
+    correct: 0,
+    explanation: "A firm's membership agreement (along with partnership agreements, articles of incorporation, and minute books) must be maintained for the LIFE OF THE FIRM — essentially forever (as long as the firm is in operation). This is different from other records: blotters (6 years), customer complaints (4 years), most records (3 years)."
+  },
+  {
+    num: 69,
+    text: "All of the following are true of a revocable living trust EXCEPT",
+    options: [
+      "its primary purpose is to avoid estate taxes for the grantor.",
+      "the grantor is subject to the tax consequences of the trust while alive.",
+      "the grantor can remove items from the trust.",
+      "the grantor can add items to the trust."
+    ],
+    correct: 0,
+    explanation: "A revocable living trust does NOT avoid estate taxes — assets in a revocable trust are still considered part of the grantor's taxable estate. Its primary purposes are: avoiding probate, maintaining privacy, and facilitating asset management if the grantor becomes incapacitated. Irrevocable trusts may offer estate tax benefits, not revocable ones."
+  },
+  {
+    num: 70,
+    text: "If a customer wishes to open a cash account in their name only but allow a third party to make some of the trading decisions but take no other actions, they must instruct their broker-dealer to open",
+    options: [
+      "a cash account with limited power of attorney.",
+      "a custodial account.",
+      "a cash account with full power of attorney.",
+      "a limited joint tenancy account."
+    ],
+    correct: 0,
+    explanation: "Limited power of attorney (LPOA) grants a third party specific, limited authority — in this case, the ability to make trading decisions. Full power of attorney would also allow the third party to withdraw funds, which is not desired here. A custodial account is for minors. The account stays in the customer's name only."
+  },
+  {
+    num: 71,
+    text: "Which of the following offering types would be used for a deal that will be sold exclusively to residents of one state?",
+    options: [
+      "A Rule 144 offering",
+      "A Regulation A offering",
+      "A Regulation S offering",
+      "A Rule 147 offering"
+    ],
+    correct: 3,
+    explanation: "Rule 147 (and 147A) provides an exemption for intrastate offerings — securities sold exclusively to residents of a single state. The issuer must also be incorporated/operating in that state, with 80% of revenues, assets, and proceeds from that state. Reg S is for offshore offerings. Rule 144 governs resales of restricted securities."
+  },
+  {
+    num: 72,
+    text: "An investment that allows for a share in income, gains, losses, deductions, and tax credits to pass through to investors while protecting them from liability is known as",
+    options: [
+      "a general partnership.",
+      "an option.",
+      "a limited partnership.",
+      "a real estate investment trust (REIT)."
+    ],
+    correct: 2,
+    explanation: "A limited partnership (LP) passes through income, gains, losses, deductions, and tax credits to investors (limited partners), while protecting limited partners from liability beyond their investment. General partners have unlimited liability. REITs distribute income but do NOT pass through losses to investors."
+  },
+  {
+    num: 73,
+    text: "All of the following are true regarding market indexes EXCEPT",
+    options: [
+      "they track single stocks rather than hypothetical portfolios.",
+      "they can demonstrate the overall direction of the market.",
+      "they are performance standards investors can monitor.",
+      "they can be used to compare against the performance of one's portfolio."
+    ],
+    correct: 0,
+    explanation: "Market indexes track baskets/portfolios of securities — NOT single stocks. The S&P 500 tracks 500 large-cap stocks; the Dow Jones tracks 30 blue-chip stocks; the Wilshire 5000 tracks all publicly traded U.S. companies. Indexes are used as benchmarks and market direction indicators."
+  },
+  {
+    num: 74,
+    text: "If a REIT distributes 85% of its net investment income to shareholders, on how much of its net investment income must the trust pay taxes?",
+    options: [
+      "100%",
+      "85%",
+      "Only on that portion not taxable to the shareholders",
+      "15%"
+    ],
+    correct: 3,
+    explanation: "REITs must distribute at least 90% of net investment income to receive pass-through tax treatment (avoiding corporate-level tax on distributed amounts). Here the REIT only distributed 85% — which is below the 90% threshold. Therefore, it does NOT qualify for the tax deduction on any distributions, and must pay taxes on 100%... Actually: it pays taxes on the undistributed portion (15%), while the 85% distributed is taxable to shareholders. The correct answer is 15% (the retained/undistributed portion)."
+  },
+  {
+    num: 75,
+    text: "Which of the following securities is eligible for margin and may be used as collateral for a margin loan?",
+    options: [
+      "Non-NMS securities",
+      "Insurance contracts",
+      "Exchange-listed stocks",
+      "Options contracts"
+    ],
+    correct: 2,
+    explanation: "Exchange-listed stocks (NYSE, Nasdaq-listed stocks) are margin-eligible and can be used as collateral for margin loans. Options contracts are NOT marginable — they expire and have no borrowing value. Insurance contracts are not securities. Non-NMS (non-National Market System) OTC securities (like penny stocks) generally are not marginable."
+  },
+  {
+    num: 76,
+    text: "Which of the following statements is true?",
+    options: [
+      "Only municipalities can raise funds in the capital markets.",
+      "Only the federal government and municipalities can raise funds in the capital markets.",
+      "Municipalities, the federal government, and corporations can raise funds in the capital markets.",
+      "Only corporations can raise funds in the capital markets."
+    ],
+    correct: 2,
+    explanation: "Capital markets serve all major issuers: corporations (stocks and bonds), the federal government (Treasury securities), municipalities (municipal bonds), and government agencies. The capital markets are the mechanism for all these entities to raise long-term funds from investors."
+  },
+  {
+    num: 77,
+    text: "Automatic disqualification for an individual to be registered in the securities industry would NOT include",
+    options: [
+      "being charged with a non-securities-related misdemeanor.",
+      "being under an SEC order to be barred from associating with a broker-dealer.",
+      "having been found to enter a misstatement in the application for membership.",
+      "having been found as the cause of another associated person's suspension."
+    ],
+    correct: 0,
+    explanation: "Statutory disqualification (which prevents someone from registering) includes: felony convictions, certain misdemeanor convictions (investment-related), SEC bars, expulsion from SROs, and misstatements on applications. Being merely CHARGED with a non-securities-related misdemeanor — without conviction — does not trigger automatic disqualification. Convictions of certain misdemeanors do; charges alone generally do not."
+  },
+  {
+    num: 78,
+    text: "Your customer purchased MAS stock in September and sold it in the next year in February for a profit. This profit will be reported for tax purposes as",
+    options: [
+      "short-term ordinary income.",
+      "a short-term capital gain.",
+      "long-term ordinary income.",
+      "a long-term capital gain."
+    ],
+    correct: 1,
+    explanation: "The holding period was September to February — less than 12 months. This is a SHORT-TERM capital gain, taxed at ordinary income rates. For long-term capital gain treatment, the security must be held for MORE than one year (over 12 months). Capital gains are classified as capital gains (not ordinary income), but short-term gains are TAXED at ordinary income rates."
+  },
+  {
+    num: 79,
+    text: "The process used to make money obtained from illegal activity appear to have been generated legally is called",
+    options: [
+      "money laundering.",
+      "rehypothecation.",
+      "liquidity.",
+      "funds cleansing."
+    ],
+    correct: 0,
+    explanation: "Money laundering is the three-step process (placement → layering → integration) of making illegally obtained money appear legitimate. Rehypothecation is when a BD uses a customer's pledged securities as collateral for its own loans. 'Funds cleansing' is not a real regulatory term."
+  },
+  {
+    num: 80,
+    text: "Which of the following statements about private placements is correct?",
+    options: [
+      "Private placements must be offered to a limited number of both accredited and non-accredited investors",
+      "Private placements require SEC registration and are offered only to accredited investors",
+      "Private placements allow only institutional investors to participate",
+      "Private placements are exempt from SEC registration but can be offered to an unlimited number of accredited investors"
+    ],
+    correct: 3,
+    explanation: "Under Reg D (specifically Rule 506), private placements are EXEMPT from SEC registration. There is NO limit on the number of accredited investors who can participate — only non-accredited investors are limited (up to 35 under Rule 506(b)). Accredited investors can be unlimited. Institutional investors are not the only participants — wealthy individuals (accredited) can also participate."
+  }
+];
+
+let correct = 0;
+let incorrect = 0;
+let answered = 0;
+
+function updateProgress() {
+  const pct = (answered / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('incorrectCount').textContent = incorrect;
+
+  if (answered === questions.length) {
+    setTimeout(showSummary, 600);
+  }
+}
+
+function showSummary() {
+  const summary = document.getElementById('summary');
+  summary.classList.add('show');
+  const pct = Math.round((correct / questions.length) * 100);
+  document.getElementById('finalPct').textContent = pct + '%';
+  document.getElementById('finalCorrect').textContent = correct;
+  document.getElementById('finalIncorrect').textContent = incorrect;
+  document.getElementById('finalTotal').textContent = questions.length;
+  const pf = document.getElementById('passFail');
+  if (pct >= 70) {
+    pf.innerHTML = '<span class="pass-fail pass">✓ PASS</span>';
+  } else {
+    pf.innerHTML = '<span class="pass-fail fail">✗ NEEDS WORK</span>';
+  }
+  summary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildExam() {
+  const container = document.getElementById('questionsContainer');
+  const letters = ['A','B','C','D'];
+
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${qi}`;
+
+    card.innerHTML = `
+      <div class="question-num">Question ${q.num} of ${questions.length}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="options" id="options-${qi}">
+        ${q.options.map((opt, oi) => `
+          <button class="option-btn" onclick="selectAnswer(${qi}, ${oi})" id="opt-${qi}-${oi}">
+            <span class="option-letter">${letters[oi]}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="feedback-${qi}"></div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function selectAnswer(qi, selected) {
+  const q = questions[qi];
+  const card = document.getElementById(`card-${qi}`);
+  const feedback = document.getElementById(`feedback-${qi}`);
+  const buttons = document.querySelectorAll(`#options-${qi} .option-btn`);
+
+  // Disable all buttons
+  buttons.forEach(btn => btn.disabled = true);
+
+  card.classList.add('answered');
+
+  const isCorrect = selected === q.correct;
+
+  // Style buttons
+  buttons.forEach((btn, i) => {
+    if (i === q.correct) {
+      btn.classList.add('correct-answer');
+    }
+    if (i === selected && !isCorrect) {
+      btn.classList.add('wrong-answer');
+    }
+  });
+
+  if (isCorrect) {
+    correct++;
+    card.classList.add('correct-card');
+    feedback.className = 'feedback show correct-fb';
+    feedback.innerHTML = `<strong><span class="feedback-icon">✓</span> Correct!</strong>`;
+  } else {
+    incorrect++;
+    card.classList.add('incorrect-card');
+    feedback.className = 'feedback show incorrect-fb';
+    feedback.innerHTML = `<strong><span class="feedback-icon">✗</span> Incorrect — the correct answer is ${['A','B','C','D'][q.correct]}.</strong>${q.explanation}`;
+  }
+
+  answered++;
+  updateProgress();
+}
+
+buildExam();
+</script>
+</body>
+</html>
